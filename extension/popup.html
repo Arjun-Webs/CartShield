@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CartShield AI</title><link rel="stylesheet" href="popup.css"></head><body>
+<header><img src="icons/48.png" alt="" width="32" height="32"><strong>CartShield <i>AI</i></strong><label class="switch"><input id="enabled" type="checkbox" aria-label="Enable protection"><span></span></label></header>
+<main><p class="tagline">Shop smarter. See through manipulation.</p><div id="unsupported" hidden>Open an ordinary website to inspect shopping signals.</div>
+<section id="details"><div class="site"><span class="dot"></span><b id="site"></b><span id="stage"></span></div><h1 id="name">Reading purchase details…</h1>
+<div class="score"><div class="ring"><b id="value">—</b></div><div><small>HEURISTIC SCORE</small><strong id="rating">Insufficient data</strong></div></div>
+<div class="metric"><span>Detected concerns</span><b id="concerns">—</b></div><div class="metric"><span>Additional charges</span><b id="fees">—</b></div>
+<button id="open" class="primary">Analyse page <span>↗</span></button><button id="ai">Ask CartShield AI</button></section>
+<button id="generic-open" hidden>Scan page wording</button><section id="generic" hidden><button id="generic-refresh">Analyse page</button><small id="generic-site"></small><h1>Shopping signals</h1><p id="generic-status" role="status">Reading this page…</p>
+<section id="generic-checkpoint" hidden><h2>Cart checkpoint</h2><p id="generic-details"></p><button id="generic-save">Save checkpoint</button> <button id="generic-clear" hidden>Clear</button></section>
+<div id="generic-changes"></div><div id="generic-results"></div><p id="generic-limits"></p></section><footer><span id="status" role="status"></span><button id="clear">Clear shopping history</button></footer></main><script src="generic/results.js"></script><script src="popup.js"></script></body></html>

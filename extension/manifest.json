@@ -1,0 +1,74 @@
+{
+  "manifest_version": 3,
+  "name": "CartShield AI",
+  "version": "1.1.0",
+  "description": "Detect shopping practices across websites and track product prices through checkout on Flipkart and Amazon India.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CartShield AI"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.flipkart.com/*",
+        "https://flipkart.com/*",
+        "https://www.amazon.in/*",
+        "https://amazon.in/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "utils/currency.js",
+        "utils/helpers.js",
+        "extractors/flipkartCheckout.js",
+        "extractors/flipkart.js",
+        "extractors/amazon.js",
+        "extractors/shieldmart.js",
+        "detectors/darkPatterns.js",
+        "detectors/priceTracker.js",
+        "detectors/scoring.js",
+        "components/assistant.js",
+        "components/widget.js",
+        "components/panel.js",
+        "content.js"
+      ]
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "generic/scan.js",
+        "generic/listener.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "components/styles.css"
+      ],
+      "matches": [
+        "https://*.flipkart.com/*",
+        "https://*.amazon.in/*",
+        "http://127.0.0.1/*"
+      ]
+    }
+  ]
+}
