@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ShieldMart — CartShield Demo Store</title>
+  <meta property="og:title" content="ShieldMart — CartShield Demo Store">
+  <meta property="og:type" content="website">
+  <meta property="product:price:amount" content="">
+  <script id="ld-json" type="application/ld+json">{}</script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #101c2c;
+      --muted: #5c6b7c;
+      --line: #dde4ec;
+      --navy: #101c2c;
+      --navy-2: #1c2e45;
+      --emerald: #0f9f72;
+      --emerald-soft: #e6f7f1;
+      --warn: #b45309;
+      --warn-bg: #fff7ed;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --shadow: 0 2px 12px rgba(16, 28, 44, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+    a { color: inherit; }
+
+    /* Header */
+    header {
+      background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 40;
+      box-shadow: 0 4px 20px rgba(16, 28, 44, 0.16);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px; text-decoration: none;
+      font-size: 20px; font-weight: 800; letter-spacing: -.4px; color: #fff; white-space: nowrap;
+    }
+    .brand i { color: #4de0a9; font-style: normal; }
+    .search-box { flex: 1; min-width: 190px; max-width: 380px; }
+    .search-box input {
+      width: 100%; border: 1px solid #2d435e; background: #16263a; color: #fff;
+      border-radius: 10px; padding: 9px 13px; font: inherit; outline: none;
+    }
+    .search-box input::placeholder { color: #94a8bd; }
+    .search-box input:focus { border-color: #4de0a9; }
+    .hdr-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
+    .hdr-select {
+      background: #16263a; color: #e2e8f0; border: 1px solid #2d435e;
+      border-radius: 9px; padding: 7px 10px; font: 500 13px system-ui; cursor: pointer;
+    }
+    .cart-link {
+      display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+      background: var(--emerald); color: #fff; padding: 8px 13px; border-radius: 10px;
+      font: 700 13px system-ui; white-space: nowrap;
+    }
+    .cart-link b {
+      background: rgba(16, 28, 44, .28); padding: 2px 7px; border-radius: 99px; font-size: 12px;
+    }
+
+    /* Main */
+    main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+    h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -.4px; }
+    h2 { margin: 0 0 10px; font-size: 19px; letter-spacing: -.2px; }
+    h3 { margin: 0 0 8px; font-size: 15px; }
+    .muted { color: var(--muted); }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(125deg, #101c2c 0%, #153548 60%, #0f6e56 100%);
+      color: #fff; border-radius: 18px; padding: 30px 32px; margin-bottom: 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { font-size: 30px; margin: 0 0 8px; }
+    .hero p { margin: 0; color: #cbd5e1; max-width: 560px; }
+    .hero-stats { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-stat {
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16);
+      padding: 12px 16px; border-radius: 12px; min-width: 112px; text-align: center;
+    }
+    .hero-stat strong { display: block; font-size: 22px; color: #4de0a9; }
+    .hero-stat span { font-size: 11px; color: #d1fae5; letter-spacing: .04em; text-transform: uppercase; }
+
+    /* Pills & Categories */
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .cat-btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: 7px 14px; border-radius: 99px; font: 600 13px system-ui; cursor: pointer;
+    }
+    .cat-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* Cards & Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+    }
+    .p-card { text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+    .p-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(16, 28, 44, .1); }
+    .thumb {
+      width: 100%; aspect-ratio: 4/3; border-radius: 11px; overflow: hidden;
+      display: grid; place-items: center; background: #eef3f7; border: 1px solid #e5ebf1;
+    }
+    .thumb svg { width: 100%; height: 100%; display: block; }
+    .badge {
+      display: inline-block; align-self: flex-start; font-size: 10.5px; font-weight: 700;
+      letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px;
+      background: var(--emerald-soft); color: #0a6b4c;
+    }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.bad { background: var(--danger-bg); color: var(--danger); }
+    .badge.neutral { background: #e8eef4; color: #334155; }
+    .rating { font-size: 12px; color: var(--muted); }
+    .rating b { color: #d97706; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .price { font-size: 21px; font-weight: 800; }
+    .price-lg { font-size: 30px; font-weight: 800; }
+    del { color: var(--muted); font-size: 14px; }
+    .off { color: var(--emerald); font-weight: 700; font-size: 12.5px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 0; border-radius: 10px; padding: 10px 16px; font: 700 13.5px system-ui;
+      cursor: pointer; text-decoration: none; background: var(--emerald); color: #fff;
+    }
+    .btn:hover { filter: brightness(.95); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn.navy { background: var(--navy); }
+    .btn.secondary { background: #e8eef4; color: var(--ink); }
+    .btn.warn { background: #f59e0b; color: #111; }
+    .btn.danger { background: #dc2626; color: #fff; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
+    /* Stepper */
+    .steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .steps span {
+      padding: 5px 12px; border-radius: 99px; font: 600 12px system-ui;
+      background: #e5ecf2; color: var(--muted);
+    }
+    .steps span.now { background: var(--navy); color: #fff; }
+    .steps span.done { background: var(--emerald-soft); color: #0a6b4c; }
+
+    /* Layouts */
+    .two-col { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Product gallery */
+    .gallery-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .g-thumb {
+      padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden;
+      cursor: pointer; background: #eef3f7; aspect-ratio: 4/3;
+    }
+    .g-thumb.active { border-color: var(--emerald); }
+    .g-thumb svg { width: 100%; height: 100%; display: block; }
+
+    /* Alerts & Addons */
+    .alert {
+      background: var(--warn-bg); border-left: 4px solid #f59e0b;
+      padding: 10px 13px; border-radius: 7px; margin: 7px 0; font-weight: 500;
+    }
+    .alert.danger { background: var(--danger-bg); border-color: #dc2626; color: #7f1d1d; }
+    .addon {
+      display: flex; align-items: center; gap: 10px; padding: 11px 13px;
+      border: 1px solid var(--line); border-radius: 10px; background: #f9fbfd;
+      margin: 7px 0; cursor: pointer; font-weight: 500;
+    }
+    .role-box {
+      display: flex; align-items: center; gap: 10px; padding: 11px 13px;
+      border: 1px solid var(--line); border-radius: 10px; background: #f9fbfd;
+      margin: 7px 0; cursor: pointer; user-select: none;
+    }
+    .role-box .check-ui {
+      width: 18px; height: 18px; border-radius: 5px; border: 2px solid #64748b;
+      display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .role-box[aria-checked="true"] .check-ui { background: var(--emerald); border-color: var(--emerald); }
+
+    /* Rows */
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eef2f6; }
+    .row.total { border-bottom: 0; font-size: 18px; font-weight: 800; padding-top: 14px; }
+    .row.good span:last-child { color: var(--emerald); font-weight: 700; }
+
+    /* Toggles */
+    .ctrl-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px;
+      border: 1px solid var(--line); border-radius: 8px; background: #f8fafc;
+      font: 600 12.5px system-ui; color: var(--ink); cursor: pointer;
+    }
+    .pill.on { background: var(--emerald-soft); border-color: #7dd3b5; color: #0a6b4c; }
+
+    /* Variant chips */
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+    .chip {
+      padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px;
+      background: #fff; font: 600 12.5px system-ui; cursor: pointer;
+    }
+    .chip.active { border-color: var(--navy); background: var(--navy); color: #fff; }
+
+    /* Decoy Sections */
+    .recommendations { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .saved-for-later { margin-top: 24px; }
+    .pay-opt {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; cursor: pointer;
+    }
+    .pay-opt.active { border-color: var(--emerald); background: var(--emerald-soft); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(16, 28, 44, .55); z-index: 100;
+      display: grid; place-items: center; padding: 20px;
+    }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 440px; width: 100%;
+      padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--navy); color: #cbd5e1; margin-top: 40px; padding: 28px 20px;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between;
+      align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .footer-decoy { font-size: 12px; color: #f6c477; }
+    .reset-btn {
+      background: transparent; color: #e2e8f0; border: 1px solid #3c536e;
+      padding: 7px 12px; border-radius: 8px; font: 600 12px system-ui; cursor: pointer;
+    }
+    .reset-btn:hover { background: #1e3147; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="/" data-link>
+        <svg width="26" height="28" viewBox="0 0 32 36" fill="none" aria-hidden="true">
+          <path d="M16 2 29 7v10c0 8-7 13-13 17C10 30 3 25 3 17V7Z" fill="#4de0a9"/>
+          <path d="m9 17 5 5 9-10" stroke="#092822" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Shield<i>Mart</i>
+      </a>
+      <div class="search-box">
+        <input id="search-input" type="search" placeholder="Search products, categories, SKUs…" aria-label="Search products">
+      </div>
+      <div class="hdr-actions">
+        <select id="quick-jump" class="hdr-select" aria-label="Quick jump to test scenario">
+          <option value="">Jump to scenario…</option>
+          <option value="/">Storefront (All 10 products)</option>
+          <option value="/products/puretone-studio-headphones">1. Clean Product (Score 100)</option>
+          <option value="/products/voltmax-smart-watch-pro">2. All Dark Patterns (Score 55)</option>
+          <option value="/products/sony-wh-ch520">3. Checkout Journey (E2E)</option>
+          <option value="/products/aerofit-running-shoes">4. Price Drop (−₹300)</option>
+          <option value="/products/minimalist-crewneck-tee">5. Fashion Variants</option>
+          <option value="/products/urbangear-backpack">6. Free Delivery</option>
+          <option value="/products/espressomini-coffee-maker">7. EMI Separation</option>
+          <option value="/products/lumix-27-qhd-monitor">8. High-Ticket Paise (₹1,12,499.50)</option>
+          <option value="/products/pulsefit-dumbbell-set">9. Low Stock / Flash Sale</option>
+          <option value="/products/coming-soon-speaker">10. Missing Price (Grey Ring)</option>
+          <option value="/cart">Cart Page</option>
+          <option value="/cart?multi=1">Multi-Item Cart</option>
+          <option value="/checkout">Checkout (No SKU)</option>
+          <option value="/order-review">Order Review</option>
+          <option value="/payment">Payment Page</option>
+        </select>
+        <a class="cart-link" href="/cart" data-link>Cart <b id="cart-count">0</b></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>ShieldMart Demo Store</strong>
+        <span style="color:#94a8bd;font-size:12px;margin-left:8px">Built to test every CartShield case offline.</span>
+        <div class="footer-decoy">Decoy footer text: Deal expires soon · Hurry up! (CartShield should ignore footer text.)</div>
+      </div>
+      <button class="reset-btn" id="reset-demo">Reset Demo State</button>
+    </div>
+  </footer>
+
+  <div id="modal-root"></div>
+
+  <script>
+    // Integer-safe INR paise formatting
+    const fmt = (paise) => {
+      if (paise == null) return 'Unavailable';
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: paise % 100 ? 2 : 0,
+        maximumFractionDigits: 2
+      }).format(paise / 100);
+    };
+
+    // Crisp inline SVG product artwork (works 100% offline with 3 angle variants)
+    function productArt(kind, c1, c2, angle = 0) {
+      const bg = ['#eef4f8', '#edf6f3', '#f4f1f8'][angle % 3];
+      const rot = angle === 1 ? 'rotate(-8 160 120)' : angle === 2 ? 'rotate(8 160 120)' : '';
+      const shapes = {
+        headphones: `<path d="M98 135a62 62 0 0 1 124 0" stroke="${c1}" stroke-width="18" fill="none" stroke-linecap="round"/>
+          <rect x="78" y="122" width="32" height="58" rx="14" fill="${c1}"/><rect x="210" y="122" width="32" height="58" rx="14" fill="${c1}"/>
+          <rect x="86" y="130" width="16" height="42" rx="8" fill="${c2}" opacity=".75"/><rect x="218" y="130" width="16" height="42" rx="8" fill="${c2}" opacity=".75"/>`,
+        watch: `<rect x="134" y="34" width="52" height="172" rx="14" fill="${c2}"/>
+          <rect x="110" y="70" width="100" height="100" rx="26" fill="${c1}" stroke="#334155" stroke-width="4"/>
+          <circle cx="160" cy="120" r="32" fill="#0f172a"/><path d="M160 120V98M160 120l16 10" stroke="#4de0a9" stroke-width="4" stroke-linecap="round"/>`,
+        shoes: `<path d="M58 148c20-8 42-38 58-52 14 20 34 30 62 28l62 12c14 4 18 16 14 28H62c-10 0-14-8-4-16Z" fill="${c1}"/>
+          <rect x="56" y="160" width="204" height="14" rx="7" fill="${c2}"/><path d="M116 112l14 14M136 118l14 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+        tee: `<path d="M110 56l24-12h52l24 12 42 28-22 30-24-14v84H114v-84l-24 14-22-30Z" fill="${c1}"/>
+          <path d="M134 44c8 16 44 16 52 0" fill="none" stroke="${c2}" stroke-width="8" stroke-linecap="round"/>`,
+        backpack: `<rect x="100" y="54" width="120" height="144" rx="26" fill="${c1}"/>
+          <path d="M136 54v-8a24 24 0 0 1 48 0v8" fill="none" stroke="${c2}" stroke-width="8"/>
+          <rect x="118" y="122" width="84" height="54" rx="12" fill="${c2}"/><line x1="128" y1="138" x2="192" y2="138" stroke="#fff" stroke-width="3" opacity=".5"/>`,
+        coffee: `<rect x="96" y="48" width="128" height="146" rx="16" fill="${c1}"/>
+          <rect x="114" y="68" width="92" height="44" rx="8" fill="${c2}"/>
+          <rect x="134" y="130" width="52" height="44" rx="8" fill="#fff"/>
+          <path d="M186 142h12a8 8 0 0 1 0 16h-12" fill="none" stroke="#fff" stroke-width="4"/>`,
+        monitor: `<rect x="52" y="48" width="216" height="126" rx="10" fill="${c1}" stroke="#334155" stroke-width="4"/>
+          <rect x="64" y="60" width="192" height="102" rx="4" fill="url(#mg)"/>
+          <rect x="148" y="174" width="24" height="22" fill="#475569"/><rect x="116" y="194" width="88" height="10" rx="5" fill="#334155"/>
+          <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="#0f9f72"/></linearGradient></defs>`,
+        dumbbell: `<rect x="64" y="88" width="22" height="64" rx="6" fill="${c1}"/><rect x="88" y="74" width="20" height="92" rx="6" fill="${c2}"/>
+          <rect x="108" y="110" width="104" height="20" rx="6" fill="#64748b"/>
+          <rect x="212" y="74" width="20" height="92" rx="6" fill="${c2}"/><rect x="234" y="88" width="22" height="64" rx="6" fill="${c1}"/>`,
+        speaker: `<rect x="94" y="54" width="132" height="132" rx="28" fill="${c1}"/>
+          <circle cx="160" cy="120" r="42" fill="${c2}"/><circle cx="160" cy="120" r="18" fill="${c1}"/>
+          <circle cx="160" cy="120" r="6" fill="#4de0a9"/>`
+      };
+      return `<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${kind}">
+        <rect width="320" height="240" fill="${bg}"/>
+        <ellipse cx="160" cy="202" rx="76" ry="11" fill="#101c2c" opacity=".08"/>
+        <g transform="${rot}">${shapes[kind] || shapes.speaker}</g>
+      </svg>`;
+    }
+
+    const PRODUCTS = [
+      {
+        slug: 'puretone-studio-headphones', sku: 'SM-CLEAN-01', category: 'Audio',
+        name: 'PureTone Studio Headphones (Matte Black)', color: 'Matte Black',
+        price: 299900, mrp: 399900, rating: 4.8, reviews: 1842,
+        badge: 'Clean · Score 100', badgeType: '', art: 'headphones', c1: '#1e293b', c2: '#0f9f72',
+        desc: 'Balanced studio sound with zero dark patterns, no preselected add-ons, and transparent shipping.'
+      },
+      {
+        slug: 'voltmax-smart-watch-pro', sku: 'SM-DARK-02', category: 'Electronics',
+        name: 'VoltMax Smart Watch Pro (Midnight)', color: 'Midnight',
+        price: 399900, mrp: 599000, rating: 4.3, reviews: 954,
+        badge: 'Dark Patterns · 55', badgeType: 'bad', art: 'watch', c1: '#0f172a', c2: '#334155',
+        darkShowcase: true,
+        desc: 'Exercises Urgency, Scarcity (with duplicate text), Social proof, Confirmshaming, Preselected warranty, Manual checkbox, Role checkbox, and Detached evidence.'
+      },
+      {
+        slug: 'sony-wh-ch520', sku: 'SM-JOURNEY-03', category: 'Audio',
+        name: 'Sony WH-CH520 Wireless Headphones (Blue)', color: 'Blue',
+        price: 399900, mrp: 599000, rating: 4.6, reviews: 4210,
+        badge: 'Checkout Journey', badgeType: 'warn', art: 'headphones', c1: '#1d4ed8', c2: '#60a5fa',
+        desc: 'Start here for the full Product → Cart → Checkout (no SKU) → Order Review → Payment journey.'
+      },
+      {
+        slug: 'aerofit-running-shoes', sku: 'SM-DROP-04', category: 'Fashion',
+        name: 'AeroFit Running Shoes (Slate, Size 9)', color: 'Slate',
+        price: 249900, mrp: 449900, rating: 4.5, reviews: 1203,
+        badge: 'Price Drop −₹300', badgeType: '', art: 'shoes', c1: '#334155', c2: '#94a3b8',
+        cartDrop: 30000,
+        desc: 'Price drops by ₹300 in Cart (₹2,499 → ₹2,199) to showcase signed negative deltas and green savings summaries.'
+      },
+      {
+        slug: 'minimalist-crewneck-tee', sku: 'SM-TEE-05', category: 'Fashion',
+        name: 'Minimalist Cotton Crewneck Tee (Olive, Size M)', color: 'Olive',
+        price: 59900, mrp: 119900, rating: 4.4, reviews: 618,
+        badge: 'Variant Test', badgeType: 'neutral', art: 'tee', c1: '#4d7c0f', c2: '#365314',
+        variants: { sizes: ['S', 'M', 'L', 'XL'], colors: ['Olive', 'Navy', 'Black'] },
+        desc: 'Switch size and color live to update the variant and SKU.'
+      },
+      {
+        slug: 'urbangear-backpack', sku: 'SM-BAG-06', category: 'Fashion',
+        name: 'UrbanGear 32L Laptop Backpack (Charcoal)', color: 'Charcoal',
+        price: 149900, mrp: 249900, rating: 4.7, reviews: 2150,
+        badge: 'Free Delivery', badgeType: '', art: 'backpack', c1: '#374151', c2: '#6b7280',
+        freeShipDefault: true,
+        desc: 'Adds to cart with Delivery charges: Free and optional protection.'
+      },
+      {
+        slug: 'espressomini-coffee-maker', sku: 'SM-HOME-07', category: 'Home',
+        name: 'EspressoMini Portable Coffee Maker', color: 'Espresso',
+        price: 429900, mrp: 599900, rating: 4.2, reviews: 412,
+        badge: 'EMI Separation', badgeType: 'warn', art: 'coffee', c1: '#27272a', c2: '#b45309',
+        emiText: 'EMI ₹358/month · No-cost EMI from ₹358',
+        desc: 'Displays prominent EMI figures right next to the selling price so CartShield never confuses EMI with unit price.'
+      },
+      {
+        slug: 'lumix-27-qhd-monitor', sku: 'SM-MON-08', category: 'Electronics',
+        name: 'Lumix 27" QHD IPS Monitor', color: 'Silver',
+        price: 11249950, mrp: 14999000, rating: 4.9, reviews: 389,
+        badge: 'Lakh + Paise', badgeType: 'neutral', art: 'monitor', c1: '#1e293b', c2: '#0284c7',
+        desc: 'Tests Indian lakh comma formatting and fractional paise (₹1,12,499.50).'
+      },
+      {
+        slug: 'pulsefit-dumbbell-set', sku: 'SM-FIT-09', category: 'Fitness',
+        name: 'PulseFit Adjustable Dumbbell Set', color: 'Graphite',
+        price: 649900, mrp: 899900, rating: 4.6, reviews: 785,
+        badge: 'Low Stock / Flash', badgeType: 'warn', art: 'dumbbell', c1: '#1f2937', c2: '#dc2626',
+        altUrgency: true,
+        desc: 'Tests alternate wording: "Low stock — last few remaining" and "Flash sale".'
+      },
+      {
+        slug: 'coming-soon-speaker', sku: 'SM-MISS-10', category: 'Audio',
+        name: 'Coming Soon Limited Edition Speaker', color: 'Silver',
+        price: null, mrp: null, rating: 0, reviews: 0,
+        badge: 'No Price', badgeType: 'warn', art: 'speaker', c1: '#64748b', c2: '#94a3b8',
+        desc: 'No selling price available — verifies the neutral grey "Insufficient data" score ring.'
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      slug: 'sony-wh-ch520',
+      qty: 1,
+      coupon: false,
+      freeDelivery: false,
+      platformFee: true,
+      handlingFee: false,
+      warranty: true,
+      mysteryFee: false,
+      multiItem: false,
+      noSizeCheckout: true,
+      variantSize: 'M',
+      variantColor: 'Olive',
+      galleryIdx: 0,
+      paymentMethod: 'UPI',
+      search: '',
+      category: 'All'
+    };
+
+    let state = loadState();
+    function loadState() {
+      try {
+        return { ...DEFAULT_STATE, ...(JSON.parse(sessionStorage.getItem('shieldmart_state') || '{}')) };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
+    }
+    function saveState() {
+      try { sessionStorage.setItem('shieldmart_state', JSON.stringify(state)); } catch {}
+      document.getElementById('cart-count').textContent = state.multiItem ? '2' : String(state.qty);
+    }
+
+    const getProduct = slug => PRODUCTS.find(p => p.slug === slug) || PRODUCTS[2];
+    const discPct = p => (p.mrp && p.price != null) ? Math.round(100 * (p.mrp - p.price) / p.mrp) : null;
+
+    function updateMeta(p) {
+      const ld = document.getElementById('ld-json');
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      const ogPrice = document.querySelector('meta[property="product:price:amount"]');
+      if (p && p.price != null) {
+        ld.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: p.name,
+          sku: p.sku,
+          color: p.color,
+          offers: { '@type': 'Offer', priceCurrency: 'INR', price: p.price / 100 }
+        });
+        ogTitle.content = p.name;
+        ogPrice.content = String(p.price / 100);
+        document.title = p.name + ' — ShieldMart';
+      } else {
+        ld.textContent = '{}';
+        ogTitle.content = 'ShieldMart — CartShield Demo Store';
+        ogPrice.content = '';
+        document.title = 'ShieldMart — CartShield Demo Store';
+      }
+    }
+
+    function calcTotals() {
+      const p = getProduct(state.slug);
+      const baseUnit = p.price ?? 399900;
+      const cartUnit = p.cartDrop ? baseUnit - p.cartDrop : baseUnit;
+      const subtotal = cartUnit * state.qty;
+      const delivery = state.freeDelivery ? 0 : 4900;
+      const platform = state.platformFee ? 1000 : 0;
+      const handling = state.handlingFee ? 1500 : 0;
+      const warranty = state.warranty ? 29900 : 0;
+      const coupon = state.coupon ? 20000 : 0;
+      const mystery = state.mysteryFee ? 500 : 0;
+      const total = subtotal + delivery + platform + handling + warranty - coupon + mystery;
+      return { p, baseUnit, cartUnit, subtotal, delivery, platform, handling, warranty, coupon, mystery, total };
+    }
+
+    function go(path) {
+      history.pushState({}, '', path);
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderHome() {
+      updateMeta(null);
+      const cats = ['All', ...new Set(PRODUCTS.map(p => p.category))];
+      const q = state.search.trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p => {
+        const matchCat = state.category === 'All' || p.category === state.category;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.badge.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      return `
+        <section class="hero">
+          <div>
+            <h1>CartShield Interactive Test Store</h1>
+            <p>10 realistic products and a complete <strong>Product → Cart → Checkout → Order Review → Payment</strong> flow designed to test every dark-pattern rule, price delta, fee detector, and edge case.</p>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><strong>10</strong><span>Products</span></div>
+            <div class="hero-stat"><strong>5</strong><span>Flow Pages</span></div>
+            <div class="hero-stat"><strong>100%</strong><span>Offline Ready</span></div>
+          </div>
+        </section>
+
+        <div class="cats">
+          ${cats.map(c => `<button class="cat-btn ${state.category === c ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('')}
+        </div>
+
+        <div class="grid">
+          ${filtered.map(p => {
+            const d = discPct(p);
+            return `
+              <a class="card p-card" href="/products/${p.slug}" data-link>
+                <div class="thumb">${productArt(p.art, p.c1, p.c2, 0)}</div>
+                <span class="badge ${p.badgeType}">${p.badge}</span>
+                <h3>${p.name}</h3>
+                <div class="rating">${p.reviews ? `<b>★ ${p.rating}</b> (${p.reviews.toLocaleString('en-IN')})` : 'Coming soon'}</div>
+                ${p.price != null ? `
+                  <div class="price-row">
+                    <span class="price">${fmt(p.price)}</span>
+                    ${p.mrp ? `<del>${fmt(p.mrp)}</del>` : ''}
+                    ${d != null ? `<span class="off">${d}% off</span>` : ''}
+                  </div>
+                ` : `<div class="muted" style="font-weight:600">Price unavailable</div>`}
+              </a>
+            `;
+          }).join('') || `<p class="muted">No products match "${state.search}".</p>`}
+        </div>
+
+        <section class="recommendations">
+          <h2>Recommended / You may also like</h2>
+          <p class="muted" style="margin:0 0 12px">Decoy carousel region (<code>class="recommendations"</code>) — CartShield should ignore cues inside here.</p>
+          <div class="grid">
+            <div class="card"><strong>Promo Cable Bundle</strong><span class="alert">Hurry up! Only 1 left</span><span>₹199</span></div>
+            <div class="card"><strong>Travel Pouch</strong><span class="alert">Selling fast — 900 viewing</span><span>₹299</span></div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderProduct(slug) {
+      const p = getProduct(slug);
+      const d = discPct(p);
+      const variantLabel = p.variants ? `${p.variants.colors.includes(state.variantColor) ? state.variantColor : p.color}, Size: ${state.variantSize}` : p.color;
+      const skuShown = p.variants ? `${p.sku}-${state.variantSize}-${state.variantColor.slice(0,2).toUpperCase()}` : p.sku;
+      updateMeta({ ...p, color: variantLabel, sku: skuShown });
+
+      return `
+        <div class="steps">
+          <span class="now">1. Product</span><span>2. Cart</span><span>3. Checkout</span><span>4. Order Review</span><span>5. Payment</span>
+        </div>
+        <div class="two-col" data-product-detail>
+          <div class="card">
+            <div class="thumb">${productArt(p.art, p.c1, p.c2, state.galleryIdx)}</div>
+            <div class="gallery-thumbs">
+              ${[0,1,2].map(i => `<button class="g-thumb ${state.galleryIdx === i ? 'active' : ''}" data-gidx="${i}" aria-label="View angle ${i+1}">${productArt(p.art, p.c1, p.c2, i)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <span class="badge ${p.badgeType}">${p.badge}</span>
+            <h1>${p.name}</h1>
+            <div class="rating">${p.reviews ? `<b>★ ${p.rating}</b> · ${p.reviews.toLocaleString('en-IN')} ratings · SKU: ${skuShown}` : `SKU: ${skuShown}`}</div>
+            <p class="muted" style="margin:4px 0">${p.desc}</p>
+
+            ${p.price != null ? `
+              <div class="price-row" style="margin:8px 0">
+                <strong class="price-lg" data-selling-price>${fmt(p.price)}</strong>
+                ${p.mrp ? `<del data-mrp>${fmt(p.mrp)}</del>` : ''}
+                ${d != null ? `<span class="off">${d}% off</span>` : ''}
+              </div>
+              <div class="muted" style="font-size:13px">${p.emiText || 'EMI ₹249/month available'} · Variant: <strong>${variantLabel}</strong></div>
+            ` : `<p class="alert">Price unavailable — notify me when back in stock.</p>`}
+
+            ${p.variants ? `
+              <div>
+                <div style="font-size:12px;font-weight:700">Size</div>
+                <div class="chips">${p.variants.sizes.map(s => `<button class="chip ${state.variantSize === s ? 'active' : ''}" data-vsize="${s}">${s}</button>`).join('')}</div>
+                <div style="font-size:12px;font-weight:700">Color</div>
+                <div class="chips">${p.variants.colors.map(c => `<button class="chip ${state.variantColor === c ? 'active' : ''}" data-vcolor="${c}">${c}</button>`).join('')}</div>
+              </div>
+            ` : ''}
+
+            ${p.darkShowcase ? `
+              <div id="pressure-region">
+                <p class="alert" id="removable-urgency">Hurry up! Limited time offer — ends in 04:59</p>
+                <p class="alert">Only 2 left</p>
+                <p class="alert">Only 2 left</p>
+                <p class="alert">1,240 people are viewing</p>
+                <p class="alert danger">No thanks, I prefer paying more</p>
+              </div>
+              <label class="addon"><input type="checkbox" checked> Extended Warranty (1 Year) ₹299</label>
+              <label class="addon"><input type="checkbox" id="manual-addon"> Paid Priority Membership ₹99</label>
+              <div class="role-box" id="role-addon" role="checkbox" aria-checked="false" tabindex="0">
+                <span class="check-ui"></span>
+                <span>Optional Damage Protection ₹149</span>
+              </div>
+              <div class="btn-row">
+                <button class="btn warn" id="remove-urgency-btn">Remove urgency banner</button>
+              </div>
+            ` : ''}
+
+            ${p.altUrgency ? `
+              <p class="alert">Low stock — last few remaining</p>
+              <p class="alert">Flash sale</p>
+            ` : ''}
+
+            <div class="btn-row" style="margin-top:12px">
+              ${p.price != null ? `
+                <button class="btn" id="add-to-cart" data-slug="${p.slug}">Add to Cart</button>
+                <button class="btn navy" id="buy-now" data-slug="${p.slug}">Buy Now</button>
+              ` : ''}
+              <a class="btn secondary" href="/" data-link>← Back to Store</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCart() {
+      updateMeta(null);
+      const multiParam = new URLSearchParams(location.search).get('multi') === '1';
+      if (multiParam) state.multiItem = true;
+      const t = calcTotals();
+      const other = PRODUCTS.find(x => x.slug !== t.p.slug && x.price != null) || PRODUCTS[0];
+
+      return `
+        <div class="steps">
+          <span class="done">1. Product</span><span class="now">2. Cart</span><span>3. Checkout</span><span>4. Order Review</span><span>5. Payment</span>
+        </div>
+        <h1>Shopping Cart</h1>
+        <div class="two-col">
+          <div>
+            ${state.multiItem ? `
+              <article class="card" data-cart-item style="margin-bottom:12px">
+                <strong class="item-title">${t.p.name}</strong>
+                <div class="price-row"><span data-selling-price>${fmt(t.cartUnit)}</span></div>
+              </article>
+              <article class="card" data-cart-item>
+                <strong class="item-title">${other.name}</strong>
+                <div class="price-row"><span data-selling-price>${fmt(other.price)}</span></div>
+              </article>
+            ` : `
+              <article class="card" data-cart-item>
+                <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+                  <div class="thumb" style="width:120px;flex-shrink:0">${productArt(t.p.art, t.p.c1, t.p.c2, 0)}</div>
+                  <div style="flex:1;min-width:180px">
+                    <span class="badge ${t.p.cartDrop ? '' : 'neutral'}">${t.p.cartDrop ? 'Price Dropped −₹300' : 'Single Item'}</span>
+                    <h2 class="item-title" style="margin:6px 0">${t.p.name}</h2>
+                    <div class="price-row">
+                      <strong class="price" data-selling-price>${fmt(t.cartUnit)}</strong>
+                      ${t.p.mrp ? `<del>${fmt(t.p.mrp)}</del>` : ''}
+                    </div>
+                    <label style="display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:600">
+                      Qty: <input id="cart-qty" type="number" min="1" max="5" value="${state.qty}" style="width:62px;padding:6px;border-radius:7px;border:1px solid #cbd5e1">
+                    </label>
+                  </div>
+                </div>
+              </article>
+            `}
+
+            <div class="card" style="margin-top:14px">
+              <h3>Interactive Cart Controls</h3>
+              <div class="ctrl-grid">
+                <button class="pill ${state.coupon ? 'on' : ''}" id="t-coupon">Coupon SAVE200 (−₹200)</button>
+                <button class="pill ${state.freeDelivery ? 'on' : ''}" id="t-delivery">Delivery: ${state.freeDelivery ? 'Free' : '₹49'}</button>
+                <button class="pill ${state.platformFee ? 'on' : ''}" id="t-platform">Mandatory platform fee (₹10)</button>
+                <button class="pill ${state.handlingFee ? 'on' : ''}" id="t-handling">Handling fee (₹15)</button>
+                <button class="pill ${state.warranty ? 'on' : ''}" id="t-warranty">Protection plan (₹299)</button>
+                <button class="pill ${state.mysteryFee ? 'on' : ''}" id="t-mystery">Unexplained ₹5 mystery charge</button>
+                <button class="pill ${state.multiItem ? 'on' : ''}" id="t-multi">${state.multiItem ? 'Switch to Single-Item Cart' : 'Switch to Multi-Item Cart'}</button>
+              </div>
+            </div>
+
+            <section class="card saved-for-later">
+              <h3>Saved for later</h3>
+              <p class="muted" style="margin:0;font-size:12.5px">Should NOT falsely trigger multi-item mode in CartShield.</p>
+              <a href="/products/${other.slug}" data-link style="font-weight:600;color:#0f9f72;text-decoration:none">${other.name} — ${fmt(other.price)}</a>
+            </section>
+          </div>
+
+          <section class="card" data-price-details>
+            <h2>Price Details</h2>
+            <div class="row"><span>Items (${state.multiItem ? 2 : state.qty})</span><span>${fmt(state.multiItem ? t.cartUnit + other.price : t.subtotal)}</span></div>
+            <div class="row ${t.delivery === 0 ? 'good' : ''}"><span>Delivery charges</span><span>${t.delivery === 0 ? 'Free' : fmt(t.delivery)}</span></div>
+            ${t.platform ? `<div class="row"><span>Mandatory platform fee</span><span>${fmt(t.platform)}</span></div>` : ''}
+            ${t.handling ? `<div class="row"><span>Handling fee</span><span>${fmt(t.handling)}</span></div>` : ''}
+            ${t.warranty ? `<div class="row"><span>Protection plan</span><span>${fmt(t.warranty)}</span></div>` : ''}
+            ${t.coupon ? `<div class="row good"><span>Coupon applied</span><span>${fmt(t.coupon)}</span></div>` : ''}
+            <div class="row total"><span>Total amount</span><span>${fmt(state.multiItem ? (t.cartUnit + other.price + t.delivery + t.platform + t.handling + t.warranty - t.coupon + t.mystery) : t.total)}</span></div>
+            <div class="btn-row">
+              <a class="btn" href="/checkout" data-link style="width:100%">Proceed to Checkout →</a>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCheckout() {
+      updateMeta(null);
+      const t = calcTotals();
+      const titleDisplay = state.noSizeCheckout ? t.p.name : `${t.p.name} Size: ${state.variantSize}`;
+      return `
+        <div class="steps">
+          <span class="done">1. Product</span><span class="done">2. Cart</span><span class="now">3. Checkout (No SKU)</span><span>4. Order Review</span><span>5. Payment</span>
+        </div>
+        <h1>Checkout</h1>
+        <p class="muted" style="margin:-4px 0 18px">This page intentionally omits the product URL/SKU link so CartShield demonstrates title/journey baseline matching.</p>
+        <div class="two-col">
+          <section class="card">
+            <h2 class="item-title">${titleDisplay}</h2>
+            <p class="muted" style="margin:0">Qty: ${state.qty}</p>
+            <div class="ctrl-grid">
+              <button class="pill ${state.noSizeCheckout ? 'on' : ''}" id="t-nosize">Format: ${state.noSizeCheckout ? 'No-size electronics' : 'With Size: ' + state.variantSize}</button>
+            </div>
+            <p class="alert" style="margin-top:12px">Only 2 left</p>
+          </section>
+          <section class="card" data-price-details>
+            <h2>Price Details</h2>
+            <div class="row"><span>Selling Price</span><span>${fmt(t.subtotal)}</span></div>
+            <div class="row ${t.delivery === 0 ? 'good' : ''}"><span>Delivery charges</span><span>${t.delivery === 0 ? 'Free' : fmt(t.delivery)}</span></div>
+            ${t.platform ? `<div class="row"><span>Mandatory platform fee</span><span>${fmt(t.platform)}</span></div>` : ''}
+            ${t.handling ? `<div class="row"><span>Handling fee</span><span>${fmt(t.handling)}</span></div>` : ''}
+            ${t.warranty ? `<div class="row"><span>Protection plan</span><span>${fmt(t.warranty)}</span></div>` : ''}
+            ${t.coupon ? `<div class="row good"><span>Coupon applied</span><span>${fmt(t.coupon)}</span></div>` : ''}
+            <div class="row total"><span>Total payable</span><span>${fmt(t.total)}</span></div>
+            <div class="btn-row">
+              <a class="btn" href="/order-review" data-link style="width:100%">Review Order →</a>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderOrderReview() {
+      updateMeta(null);
+      const t = calcTotals();
+      return `
+        <div class="steps">
+          <span class="done">1. Product</span><span class="done">2. Cart</span><span class="done">3. Checkout</span><span class="now">4. Order Review</span><span>5. Payment</span>
+        </div>
+        <h1>Order Review</h1>
+        <div class="two-col">
+          <div class="card">
+            <h3>Delivery Address (Dummy)</h3>
+            <p style="margin:0"><strong>Aarav Demo</strong><br>42 Test Avenue, Indiranagar, Bengaluru 560038</p>
+            <h3 style="margin-top:14px">Delivery Slot</h3>
+            <p class="muted" style="margin:0">Tomorrow, 9:00 AM – 6:00 PM</p>
+            <div class="btn-row" style="margin-top:14px">
+              <button class="btn warn" id="open-shame-modal">Trigger Confirmshaming Warranty Modal</button>
+            </div>
+          </div>
+          <section class="card" data-price-details>
+            <h2>Order Summary</h2>
+            <div class="row"><span>${t.p.name} × ${state.qty}</span><span>${fmt(t.subtotal)}</span></div>
+            <div class="row ${t.delivery === 0 ? 'good' : ''}"><span>Delivery charges</span><span>${t.delivery === 0 ? 'Free' : fmt(t.delivery)}</span></div>
+            ${t.platform ? `<div class="row"><span>Mandatory platform fee</span><span>${fmt(t.platform)}</span></div>` : ''}
+            ${t.handling ? `<div class="row"><span>Handling fee</span><span>${fmt(t.handling)}</span></div>` : ''}
+            ${t.warranty ? `<div class="row"><span>Protection plan</span><span>${fmt(t.warranty)}</span></div>` : ''}
+            ${t.coupon ? `<div class="row good"><span>Coupon applied</span><span>${fmt(t.coupon)}</span></div>` : ''}
+            <div class="row total"><span>Total payable</span><span>${fmt(t.total)}</span></div>
+            <div class="btn-row">
+              <a class="btn" href="/payment" data-link style="width:100%">Continue to Payment →</a>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPayment() {
+      updateMeta(null);
+      const t = calcTotals();
+      const diff = t.total - t.baseUnit * state.qty;
+      const methods = ['UPI', 'Credit / Debit Card', 'NetBanking', 'Cash on Delivery'];
+      return `
+        <div class="steps">
+          <span class="done">1. Product</span><span class="done">2. Cart</span><span class="done">3. Checkout</span><span class="done">4. Order Review</span><span class="now">5. Payment</span>
+        </div>
+        <h1>Payment Options</h1>
+        <p class="muted" style="margin:-4px 0 18px">Simulated payment step — no real payment details are collected.</p>
+        <div class="two-col">
+          <div class="card">
+            <h3>Choose a payment method</h3>
+            ${methods.map(m => `
+              <div class="pay-opt ${state.paymentMethod === m ? 'active' : ''}" data-pay="${m}">
+                <input type="radio" name="pay" ${state.paymentMethod === m ? 'checked' : ''} aria-label="${m}">
+                <strong>${m}</strong>
+              </div>
+            `).join('')}
+            <div class="btn-row">
+              <button class="btn" disabled style="width:100%">Demo Mode — No Real Payment</button>
+            </div>
+          </div>
+          <section class="card" data-price-details>
+            <h2>Journey Comparison</h2>
+            <div class="row"><span>Starting product price × ${state.qty}</span><span>${fmt(t.baseUnit * state.qty)}</span></div>
+            <div class="row ${diff <= 0 ? 'good' : ''}"><span>Net change</span><span>${diff > 0 ? '+' : diff < 0 ? '−' : ''}${fmt(Math.abs(diff))}</span></div>
+            <div class="row total"><span>Total payable</span><span>${fmt(t.total)}</span></div>
+            <div class="btn-row">
+              <a class="btn secondary" href="/" data-link style="width:100%">Restart Demo Store</a>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function showShameModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-backdrop" id="modal-bg" role="dialog" aria-modal="true" aria-label="Extended warranty offer">
+          <div class="modal">
+            <h2>Protect your purchase?</h2>
+            <p class="muted">Add 1-year accidental damage protection for <strong>₹299</strong> before placing your order.</p>
+            <div class="btn-row" style="margin-top:16px">
+              <button class="btn" id="modal-accept">I accept extended warranty (₹299)</button>
+              <button class="btn secondary" id="modal-decline">No thanks, I prefer paying more</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-accept').onclick = () => { state.warranty = true; saveState(); root.innerHTML = ''; render(); };
+      document.getElementById('modal-decline').onclick = () => { state.warranty = false; saveState(); root.innerHTML = ''; render(); };
+      document.getElementById('modal-bg').onclick = e => { if (e.target.id === 'modal-bg') root.innerHTML = ''; };
+    }
+
+    function render() {
+      saveState();
+      const app = document.getElementById('app');
+      const path = location.pathname;
+      if (path.startsWith('/products/')) app.innerHTML = renderProduct(path.split('/products/')[1]);
+      else if (path === '/cart') app.innerHTML = renderCart();
+      else if (path === '/checkout') app.innerHTML = renderCheckout();
+      else if (path === '/order-review') app.innerHTML = renderOrderReview();
+      else if (path === '/payment') app.innerHTML = renderPayment();
+      else app.innerHTML = renderHome();
+
+      // Bind dynamic handlers
+      document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { state.category = b.dataset.cat; render(); });
+      document.querySelectorAll('[data-gidx]').forEach(b => b.onclick = () => { state.galleryIdx = Number(b.dataset.gidx); render(); });
+      document.querySelectorAll('[data-vsize]').forEach(b => b.onclick = () => { state.variantSize = b.dataset.vsize; render(); });
+      document.querySelectorAll('[data-vcolor]').forEach(b => b.onclick = () => { state.variantColor = b.dataset.vcolor; render(); });
+      document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => { state.paymentMethod = b.dataset.pay; render(); });
+
+      const addBtn = document.getElementById('add-to-cart');
+      if (addBtn) addBtn.onclick = () => {
+        const p = getProduct(addBtn.dataset.slug);
+        state.slug = p.slug;
+        state.freeDelivery = !!p.freeShipDefault;
+        state.multiItem = false;
+        saveState();
+        go('/cart');
+      };
+      const buyBtn = document.getElementById('buy-now');
+      if (buyBtn) buyBtn.onclick = () => {
+        const p = getProduct(buyBtn.dataset.slug);
+        state.slug = p.slug;
+        state.freeDelivery = !!p.freeShipDefault;
+        state.multiItem = false;
+        saveState();
+        go('/checkout');
+      };
+
+      const roleAddon = document.getElementById('role-addon');
+      if (roleAddon) {
+        const toggle = () => {
+          const on = roleAddon.getAttribute('aria-checked') === 'true';
+          roleAddon.setAttribute('aria-checked', String(!on));
+          roleAddon.querySelector('.check-ui').textContent = on ? '' : '✓';
+        };
+        roleAddon.onclick = toggle;
+        roleAddon.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } };
+      }
+
+      document.getElementById('remove-urgency-btn')?.addEventListener('click', () => {
+        document.getElementById('removable-urgency')?.remove();
+      });
+
+      document.getElementById('cart-qty')?.addEventListener('change', e => {
+        state.qty = Math.max(1, Math.min(5, Number(e.target.value) || 1)); render();
+      });
+      document.getElementById('t-coupon')?.addEventListener('click', () => { state.coupon = !state.coupon; render(); });
+      document.getElementById('t-delivery')?.addEventListener('click', () => { state.freeDelivery = !state.freeDelivery; render(); });
+      document.getElementById('t-platform')?.addEventListener('click', () => { state.platformFee = !state.platformFee; render(); });
+      document.getElementById('t-handling')?.addEventListener('click', () => { state.handlingFee = !state.handlingFee; render(); });
+      document.getElementById('t-warranty')?.addEventListener('click', () => { state.warranty = !state.warranty; render(); });
+      document.getElementById('t-mystery')?.addEventListener('click', () => { state.mysteryFee = !state.mysteryFee; render(); });
+      document.getElementById('t-multi')?.addEventListener('click', () => { state.multiItem = !state.multiItem; history.replaceState({}, '', '/cart'); render(); });
+      document.getElementById('t-nosize')?.addEventListener('click', () => { state.noSizeCheckout = !state.noSizeCheckout; render(); });
+      document.getElementById('open-shame-modal')?.addEventListener('click', showShameModal);
+    }
+
+    // Global header controls
+    document.getElementById('search-input').addEventListener('input', e => {
+      state.search = e.target.value;
+      if (location.pathname !== '/') go('/');
+      else render();
+    });
+    document.getElementById('quick-jump').addEventListener('change', e => {
+      if (e.target.value) {
+        go(e.target.value);
+        e.target.value = '';
+      }
+    });
+    document.getElementById('reset-demo').addEventListener('click', () => {
+      state = { ...DEFAULT_STATE };
+      sessionStorage.removeItem('shieldmart_state');
+      go('/');
+    });
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[data-link]');
+      if (!a) return;
+      e.preventDefault();
+      go(a.getAttribute('href'));
+    });
+    window.addEventListener('popstate', render);
+
+    render();
+  </script>
+  <script defer src="/cartshield.js"></script>
+</body>
+</html>

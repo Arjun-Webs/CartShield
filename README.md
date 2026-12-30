@@ -4,6 +4,21 @@ CartShield is a Chrome extension that tracks the price of an item from the produ
 
 On Amazon India, Flipkart and the ShieldMart demo, click the floating shield to open the price breakdown. On other websites, click the CartShield icon in Chrome’s toolbar to scan the page.
 
+## Run the demo from Terminal
+
+Use Python 3.11 or newer. If you already have the project, open Terminal in the CartShield folder and start at the third command.
+
+```sh
+git clone https://github.com/Arjun-Webs/CartShield.git
+cd CartShield
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python demo/server.py
+```
+
+Open [ShieldMart](http://127.0.0.1:4173/) in your browser. The demo includes the CartShield panel. Keep the terminal open and press Ctrl+C to stop the server. On later runs, use `python3 demo/server.py` from the project folder.
+
 ## Try it on ShieldMart
 
 [Open the demo store](http://127.0.0.1:4173/) and select **PureTone Studio Headphones**. The store uses test products and a simulated checkout.
@@ -15,20 +30,6 @@ On Amazon India, Flipkart and the ShieldMart demo, click the floating shield to 
 5. Try the cart controls to change the quantity, apply a coupon or add a fee. The panel updates as the page changes.
 
 The **Quick jump** menu includes a price drop, a multi-item cart, a missing price and a product with several pressure tactics. Use **Reset Demo State** to restore the store defaults.
-
-### Start the demo locally
-
-The ShieldMart store and its server live outside this project folder. On this Mac, run the following from the CartShield folder if port 4173 is free.
-
-```sh
-python3 -B /tmp/cartshield-preview.py
-```
-
-This preview loads the panel directly into the store, including in ChatGPT’s browser. The preview script lives in a temporary directory. If it has been cleared, start the original store with the command below and use the Chrome extension to see the panel.
-
-```sh
-python3 -B ~/Documents/Codex/2026-12-29/bu/work/gemini-review/demo-site/server.py
-```
 
 ## Install the Chrome extension
 
@@ -70,19 +71,17 @@ Click **Save checkpoint**, continue shopping in the same tab, then click **Analy
 
 Price tracking and page scans work on their own. The assistant uses local Ollama and requires no API key or paid credits.
 
-On this Mac, the Ollama executable and model are in `.ollama/`. Start the server from the project folder in one terminal.
+Install [Ollama](https://ollama.com/download/mac) and start it. If you use the command-line version, run `OLLAMA_NO_CLOUD=1 ollama serve` in a separate terminal. Download the model once.
 
 ```sh
-OLLAMA_NO_CLOUD=1 OLLAMA_MODELS="$PWD/.ollama/models" .ollama/ollama serve
+ollama pull smollm2:135m-instruct-q4_K_M
 ```
 
-For a fresh install, [install Ollama](https://ollama.com/download/mac), start it and run `ollama pull smollm2:135m-instruct-q4_K_M`. The same pull command works with `.ollama/ollama` in place of `ollama` for the project copy.
-
-In a second terminal, set up Python 3.11 or newer once.
+In another terminal, open the CartShield folder. If you skipped the demo setup, create the Python environment and install the dependencies first.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r backend/requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 Start the backend from the project folder.
